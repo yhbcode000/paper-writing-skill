@@ -112,7 +112,8 @@ python "<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py" --review
 
 ## 📺 视频配套 | Companion Video
 
-<!-- video links added in the final release step (Phase D) -->
+- 论文分享讲解 | Paper share video: https://www.bilibili.com/video/BV11K8G6QE1M
+- 系列课程《论文写作AI操作手册》P1–P5 | Course series: https://www.bilibili.com/video/BV1iW8G6gEpf
 
 ---
 
