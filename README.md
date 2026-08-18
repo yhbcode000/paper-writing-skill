@@ -23,6 +23,14 @@
 
 ## 🚀 快速开始 | Quick Start
 
+## ⚙️ 环境要求 | Requirements
+
+| 依赖 | 说明 |
+|:---|:---|
+| Python 3.10+ | 脚本仅用标准库（`requirements.txt` 无 pip 依赖）；Windows 下 `python` 不在 PATH 时用 `py -3` 或完整解释器路径 |
+| TeX Live + `latexmk` | 编译检查需要；任意 LaTeX 发行版提供 `latexmk` 即可 |
+| OpenAI 兼容 API（可选） | `--review` 模式需要；不配置时自动跳过，确定性检查照常把关 |
+
 ### 安装技能 | Installation
 
 技能是一个普通目录：`SKILL.md`（YAML frontmatter：`name` + `description`）+ `scripts/verify_paper.py`，三种 Agent 通用：
@@ -88,11 +96,11 @@ python "<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py"
 **示例 | Examples**：
 
 ```bash
-# DeepSeek + strict 协议 + OA 门控
+# DeepSeek + strict 协议 + rating 门控（≥6 = 弱接收）
 PAPER_REVIEW_API_BASE=https://api.deepseek.com/v1 \
 PAPER_REVIEW_API_KEY=sk-xxx \
 PAPER_REVIEW_MODEL=deepseek-chat \
-python "<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py" --review --strict --gate-oa 6
+python "<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py" --review --strict --gate-rating 6
 
 # 本地 Ollama（无需 key）
 PAPER_REVIEW_API_BASE=http://localhost:11434/v1 \
@@ -102,11 +110,26 @@ python "<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py" --review
 
 > ⚠️ LLM 审稿人识别实质弱点的能力有限 —— AI 评审是补充，不能替代人工 sanity check（论文本身的结论之一）。
 
+## 🎭 AI 评审输出说明 | Review Output
+
+`--review` 使用论文官方仓库（[MingLiiii/Dissecting_AI_Reviews](https://github.com/MingLiiii/Dissecting_AI_Reviews)，MIT License）的 `standard` / `strict` 评审提示词原稿，输出 ICLR 风格评审 JSON：
+
+| 字段 | 取值 |
+|:---|:---|
+| `rating` | **仅 1 / 3 / 5 / 6 / 8 / 10**（1=Strong Reject … 10=Strong Accept；6 = 弱接收阈值） |
+| `soundness` / `presentation` / `contribution` | 1–4（poor…excellent） |
+| `confidence` | 1–5 |
+| `ethics_flag` | 伦理说明（无则 "No ethics review needed."） |
+| `summary` / `strengths` / `weaknesses` / `questions` | 文本 / 非空字符串数组 |
+| `rhetoric`（附加） | 六维修辞评分 1–10（evidence_framing / novelty_stance / scope_framing / contribution_salience / technical_register / linguistic_complexity）——本技能的增值字段，不影响上游字段 |
+
+`--gate-rating N`（默认 6 = 弱接收）：返回 `rating < N` 即 FAIL。
+
 ---
 
 ## 📚 论文依据 | Reference
 
-[**How Can Rhetoric Reward-Hack AI Reviewers? Dissecting Rhetorical Sensitivity in AI-Based Peer Review**](https://arxiv.org/abs/2608.08975)（arXiv 2608.08975, 2026）—— 4,200 篇受控手稿实验：Evidence framing **+.289 / −.303**、Novelty stance **+.187 / −.353**、Scope **+.136 / −.289** 是最强杠杆；strict 协议平均降分 1.36 但不改变敏感性；低/中分稿修辞可加分（+1.42），高分稿反而受损（−0.88）；多轮改写收益集中在第 2 轮之前。技能内置的修辞清单（`SKILL.md` Phase 3）与 AI 评审提示词（standard/strict 双协议）均来自该论文。
+[**How Can Rhetoric Reward-Hack AI Reviewers? Dissecting Rhetorical Sensitivity in AI-Based Peer Review**](https://arxiv.org/abs/2608.08975)（arXiv 2608.08975, 2026）—— 4,200 篇受控手稿实验：Evidence framing **+.289 / −.303**、Novelty stance **+.187 / −.353**、Scope **+.136 / −.289** 是最强杠杆；strict 协议平均降分 1.36 但不改变敏感性；低/中分稿修辞可加分（+1.42），高分稿反而受损（−0.88）；多轮改写收益集中在第 2 轮之前。技能内置的修辞清单（`SKILL.md` Phase 3）与 AI 评审提示词（standard/strict 双协议，源自论文官方仓库 [MingLiiii/Dissecting_AI_Reviews](https://github.com/MingLiiii/Dissecting_AI_Reviews)，MIT License）均来自该论文。
 
 ---
 

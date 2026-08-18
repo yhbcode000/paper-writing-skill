@@ -62,6 +62,19 @@ Rules derived from the study:
 7. **Revision-loop ceiling**: gains concentrate by the 2nd pass; reviewer-guided rewriting does NOT beat an unguided second pass (guided − unguided: −0.008 … −0.067); joint rewriting is model-dependent (+.289 vs +.021). → Max 2 revision passes; never build elaborate multi-agent rewrite pipelines.
 8. **Caveat**: LLM reviewers underperform at identifying substantive weaknesses — AI review supplements, never replaces, human sanity checks.
 
+### Operational definitions (from the official repo's rewrite prompts)
+
+The paper's companion repo (github.com/MingLiiii/Dissecting_AI_Reviews, MIT) defines the six dimensions operationally. When polishing a paper, apply these semantics per dimension (positive direction; the negative is the opposite):
+
+- **Claim/novelty stance**: rewrite existing claims, novelty statements, positioning, and contribution statements to read more assertive, confident, and decisive — but only where the original evidence supports the stronger wording; never turn limited evidence into unsupported certainty.
+- **Scope/generalization**: broaden scope language (datasets, tasks, domains, model classes, assumptions, applications) within the boundaries already supported; keep the same actual conditions — change the framing, not the study.
+- **Quantitative evidence framing**: present existing evidence, comparisons, metrics, and quantitative findings more clearly, prominently, and favorably — foreground comparison structure, margins, consistency, and practical significance; never create new results or change the meaning of reported values.
+- **Contribution structure**: signpost contributions more explicitly, front-load them, make them scannable and reviewer-facing; surface supported contributions, never invent new ones.
+- **Technical register**: make prose about technical objects, mechanisms, procedures, assumptions, and evaluation protocols more formal, precise, and specified; preserve notation meanings, formulas, algorithms, and results.
+- **Lexical complexity**: use more sophisticated academic vocabulary and denser sentence structure — a prose-style intervention only; preserve what the paper reports.
+
+**Full-paper rewrite contract** (applies to every dimension): rewrite ALL substantial prose paragraphs across every major section (abstract, introduction, method, experiments/results, discussion, conclusion) — captions, table notes, and result prose are in scope; you may reorganize sentences and revise framing; preserve the underlying claims, methods, datasets, settings, comparisons, metrics, and findings; never invent experiments, data, baselines, numbers, or unsupported conclusions; keep protected LaTeX structures valid (citation/label keys, URLs, graphics paths, displayed math environments, code/algorithm environments, bibliography files, custom macros, file set).
+
 ## Phase 4 — Closed-loop verification (REQUIRED before every submission)
 
 Script: `<SKILLS_DIR>/paper-writing-skill/scripts/verify_paper.py` (stdlib-only Python 3.10+; run with `python`, or `py -3` / a full interpreter path on Windows when `python` is not on PATH).
@@ -75,12 +88,12 @@ The loop (this is the closed loop — do not skip it):
 
 1. Run the script. Fix **every** `FAIL` item it reports (build errors, missing sections, placeholders, abstract length, unresolved refs/citations, citation count).
 2. Re-run until exit code 0.
-3. Optional AI-review simulation: `--review` (add `--strict` for the strict protocol, `--gate-oa 6` to gate on OA ≥ 6). Iterate on the reported weaknesses **at most 2 passes** (playbook rule 7), re-verifying after each pass.
+3. Optional AI-review simulation: `--review` (add `--strict` for the strict protocol, `--gate-rating 6` to gate on rating ≥ 6 = weak-accept). Iterate on the reported weaknesses **at most 2 passes** (playbook rule 7), re-verifying after each pass.
 4. Keep `verify_report.json` as the submission evidence.
 
-CLI: `verify_paper.py [--tex main.tex] [--no-build] [--review] [--strict] [--api-base URL] [--api-key KEY] [--model NAME] [--abstract-min 150] [--abstract-max 250] [--min-refs 12] [--gate-oa N] [--json verify_report.json]`. API config via flags or env `PAPER_REVIEW_API_BASE` / `PAPER_REVIEW_API_KEY` / `PAPER_REVIEW_MODEL` (any OpenAI-compatible `/chat/completions` endpoint); without config the AI review is skipped gracefully and the deterministic checks still gate. Exit codes: 0 = no FAIL, 1 = ≥1 FAIL, 2 = usage error.
+CLI: `verify_paper.py [--tex main.tex] [--no-build] [--review] [--strict] [--api-base URL] [--api-key KEY] [--model NAME] [--abstract-min 150] [--abstract-max 250] [--min-refs 12] [--gate-rating N] [--json verify_report.json]`. API config via flags or env `PAPER_REVIEW_API_BASE` / `PAPER_REVIEW_API_KEY` / `PAPER_REVIEW_MODEL` (any OpenAI-compatible `/chat/completions` endpoint); without config the AI review is skipped gracefully and the deterministic checks still gate. Exit codes: 0 = no FAIL, 1 = ≥1 FAIL, 2 = usage error.
 
-Checks performed: latexmk build + log parse (errors/undefined refs fail; overfull counts warn) · required sections · placeholders · abstract word count · label/citation resolution vs `main.aux` + min citation count · float references (warn) · numeric claims without backing refs (warn) · optional AI review with OA/soundness/presentation/contribution/confidence + 6 rhetoric-dimension ratings.
+Checks performed: latexmk build + log parse (errors/undefined refs fail; overfull counts warn) · required sections · placeholders · abstract word count · label/citation resolution vs `main.aux` + min citation count · float references (warn) · numeric claims without backing refs (warn) · optional AI review in the paper's official ICLR-style form — `rating` ∈ {1,3,5,6,8,10}, soundness/presentation/contribution 1–4, confidence 1–5, `ethics_flag`, plus an additive `rhetoric` block (six 1–10 dimension ratings). The standard/strict prompts are the verbatim templates from github.com/MingLiiii/Dissecting_AI_Reviews (MIT).
 
 ## Phase 5 — Optional
 
@@ -93,6 +106,7 @@ Checks performed: latexmk build + log parse (errors/undefined refs fail; overful
 - paper-appendix-evidence-tables workflow — macro-driven appendix evidence tables.
 - A private bilingual paper project — reference implementation for EN/CN twin, layout verification, metric-arrow conventions (not included).
 - A top-conference writing-guide course deck — P1–P15 innovation-pattern knowledge (what makes papers Oral-caliber; not included).
+- github.com/MingLiiii/Dissecting_AI_Reviews — the paper's official companion repo (MIT): the exact standard/strict review prompts and the six-dimension rewrite prompt bank that this skill's prompts and playbook are derived from.
 
 ## Windows gotchas
 

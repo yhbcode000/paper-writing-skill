@@ -1,0 +1,6 @@
+# verify_paper.py is stdlib-only (Python 3.10+); NO pip dependencies are required.
+# System requirements:
+#   - Python 3.10+
+#     (Windows: if `python` is not on PATH, run with a full interpreter path or `py -3`)
+#   - TeX Live (or any LaTeX distribution) providing `latexmk` for the build check
+#   - Optional: any OpenAI-compatible /chat/completions endpoint for --review mode
